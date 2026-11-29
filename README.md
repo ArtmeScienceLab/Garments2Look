@@ -7,8 +7,8 @@
 - Paper: [arXiv](https://arxiv.org/abs/2603.14153), [CVPR](https://openaccess.thecvf.com/content/CVPR2026/html/Hu_Garments2Look_A_Multi-Reference_Dataset_for_High-Fidelity_Outfit-Level_Virtual_Try-On_with_CVPR_2026_paper.html), [中译版](./docs/Garments2Look-Chinese.pdf)
 - [Project Page](https://artmesciencelab.github.io/Garments2Look/)
 - [Poster](./docs/poster.pdf)
-- [Dataset](https://huggingface.co/datasets/ArtmeScienceLab/Garments2Look)
-- [LoRA Models](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA)
+- Dataset: [Hugging Face](https://huggingface.co/datasets/ArtmeScienceLab/Garments2Look) · [ModelScope 魔搭](https://www.modelscope.cn/datasets/JunyaoHu/Garments2Look)
+- LoRA Models: [Hugging Face](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) · [ModelScope 魔搭](https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA)
 - [Comparison Results on Test Set](https://huggingface.co/datasets/ArtmeScienceLab/Garments2Look-Test-Set-Results)
 
 https://github.com/user-attachments/assets/a2926af9-8ab2-435b-9afc-5b2587458efa
@@ -16,6 +16,7 @@ https://github.com/user-attachments/assets/a2926af9-8ab2-435b-9afc-5b2587458efa
 
 ## News and updates
 
+- **[2026-11-29]** The [dataset](https://www.modelscope.cn/datasets/JunyaoHu/Garments2Look) and [LoRA models](https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA) are now also available on ModelScope (魔搭), for users in mainland China.
 - **[2026-10-11]** Released final [Qwen-Image-2.1 inpainting and editing LoRAs](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA), with both-model inference and paired seed-0 examples.
 
 - **[2026-10-04]** Updated the [dataset](https://huggingface.co/datasets/ArtmeScienceLab/Garments2Look) to 98,012 outfit records, with five annotation types, refined and dilated v3 masks, OOTD collages, and editing source images.
@@ -87,6 +88,17 @@ python -m pip install transformers==5.16.1
 hf download Qwen/Qwen-Image-Edit-2509 --local-dir models/Qwen-Image-Edit-2509
 hf download Qwen/Qwen-Image-2.1 --local-dir models/Qwen-Image-2.1
 ```
+
+From ModelScope instead (apply for access on the model page first, then `modelscope login`):
+
+```bash
+python -m pip install modelscope
+modelscope download --model JunyaoHu/Garments2Look-LoRA --local_dir models/Garments2Look-LoRA
+modelscope download --model Qwen/Qwen-Image-Edit-2509 --local_dir models/Qwen-Image-Edit-2509
+modelscope download --model Qwen/Qwen-Image-2.1 --local_dir models/Qwen-Image-2.1
+```
+
+The extraction and `pip install` steps for the runtime are the same as above.
 
 The repository inference script imports the extracted runtime. Adapters use the DiffSynth format; compatibility with other LoRA loaders has not been verified. Set `CUDA_VISIBLE_DEVICES` to choose a GPU.
 
@@ -188,12 +200,16 @@ For dataset preparation and the public 2509 training workflow, see the code repo
 
 **Skip this section for inference with the bundled examples or your own prepared input images.** Full dataset downloads are needed for training and dataset analysis.
 
-For training or dataset analysis, download the annotations and image archives from [Hugging Face](https://huggingface.co/datasets/ArtmeScienceLab/Garments2Look/tree/main):
+For training or dataset analysis, download the annotations and image archives from [Hugging Face](https://huggingface.co/datasets/ArtmeScienceLab/Garments2Look/tree/main) or [ModelScope](https://www.modelscope.cn/datasets/JunyaoHu/Garments2Look/files):
 
 ```bash
 python -m pip install -U huggingface_hub
 hf download ArtmeScienceLab/Garments2Look --repo-type dataset \
   --local-dir /path/to/Garments2Look-data
+
+# or from ModelScope (apply for access on the dataset page first, then `modelscope login`)
+python -m pip install -U modelscope
+modelscope download --dataset JunyaoHu/Garments2Look --local_dir /path/to/Garments2Look-data
 ```
 
 The current release contains **56 independent `.tar.gz` archives**, approximately **437.54 GB (407.49 GiB)** compressed, plus JSON annotations (approximately **438.1 GB** in total). Each archive includes paths beginning with `mytheresa/` or `polyvore/`. Extract every archive into the dataset root:
@@ -330,7 +346,7 @@ With 97,068 records and two processes, the final checkpoint is `step-48534.safet
 
 The Garments2Look dataset is released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), permitting commercial use, modification, and redistribution under its terms. Retain applicable copyright, attribution, and license notices, including those accompanying third-party materials.
 
-The code is licensed under [Apache 2.0](./LICENSE) and includes an adapted [DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio) implementation; see [NOTICE](./NOTICE). See the [model repository](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) for LoRA weight licensing information; an explicit adapter license is not yet specified.
+The code is licensed under [Apache 2.0](./LICENSE) and includes an adapted [DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio) implementation; see [NOTICE](./NOTICE). See the model repository ([Hugging Face](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) · [ModelScope](https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA)) for LoRA weight licensing information; an explicit adapter license is not yet specified.
 
 ## Citation
 
