@@ -114,6 +114,18 @@ const buttons = [
   },
   {
     disabled: false,
+    name: "Dataset (魔搭)",
+    link: "https://www.modelscope.cn/datasets/JunyaoHu/Garments2Look",
+    component: Files,
+  },
+  {
+    disabled: false,
+    name: "Model (魔搭)",
+    link: "https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA",
+    component: MagicStick,
+  },
+  {
+    disabled: false,
     name: "Poster",
     link: "https://github.com/ArtmeScienceLab/Garments2Look/blob/main/docs/poster.pdf",
     component: Picture,
