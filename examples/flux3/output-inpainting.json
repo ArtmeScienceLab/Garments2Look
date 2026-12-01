@@ -1,0 +1,13 @@
+{
+  "outfit_id": "P00958796_b1",
+  "test_index": 23,
+  "seed": 0,
+  "model": "FLUX.3 Image Klein Base",
+  "task": "inpainting",
+  "lora": "flux-3-image-klein-base-LoRA-2-refer-97068-inpainting-epoch-0.safetensors (step-48534)",
+  "steps": 50,
+  "cfg_scale": 3.5,
+  "width": 960,
+  "height": 1088,
+  "prompt": "Keep the woman's identity, pose, background in Figure 1 unchanged, wearing the outfit in Figure 2, include (1) a top (tucked-in), (2) a jacket (unbuttoned), (3) shorts, (4) sandals, (5) a bag. Layering Order: (1) -> (2)."
+}

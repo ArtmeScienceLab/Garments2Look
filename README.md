@@ -16,6 +16,7 @@ https://github.com/user-attachments/assets/a2926af9-8ab2-435b-9afc-5b2587458efa
 
 ## News and updates
 
+- **[2026-12-01]** Released [FLUX.3 Image Klein Base inpainting and editing LoRAs](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) trained on the full 97,068-record training split, with inference, training launchers, and a paired seed-0 example. These adapters are under the FLUX Kommunity License (see [License](#license)).
 - **[2026-11-29]** The [dataset](https://www.modelscope.cn/datasets/JunyaoHu/Garments2Look) and [LoRA models](https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA) are now also available on ModelScope (魔搭), for users in mainland China.
 - **[2026-10-11]** Released final [Qwen-Image-2.1 inpainting and editing LoRAs](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA), with both-model inference and paired seed-0 examples.
 
@@ -32,6 +33,7 @@ https://github.com/user-attachments/assets/a2926af9-8ab2-435b-9afc-5b2587458efa
 - [x] Add dataset preparation, training, inference, and examples.
 - [x] Release editing-task inputs, v1.1 outfit annotations, and improved v3 masks.
 - [x] Train and open-source Qwen Image 2.1 LoRAs.
+- [x] Train and open-source FLUX.3 Image Klein Base LoRAs.
 
 ## Overview
 
@@ -53,7 +55,7 @@ Virtual try-on (VTON) has advanced single-garment visualization, yet real-world 
 
 <a id="qwen-image-edit-2509-lora"></a>
 
-## Qwen LoRA models
+## LoRA models
 
 ## Checkpoints
 
@@ -63,8 +65,10 @@ Virtual try-on (VTON) has advanced single-garment visualization, yet real-world 
 | Qwen-Image-Edit-2509 | Editing | `Qwen-Image-Edit-2509-LoRA-2-refer-20k-editing-epoch-1.safetensors` | 20,000 samples; 2 completed epochs; rank 32 |
 | Qwen-Image-2.1 | Inpainting | `Qwen-Image-2.1-LoRA-2-refer-97068-inpainting-epoch-0.safetensors` | 97,068 samples; 1 completed epoch; final step 48,534; rank 32 |
 | Qwen-Image-2.1 | Editing | `Qwen-Image-2.1-LoRA-2-refer-97068-editing-epoch-0.safetensors` | 97,068 samples; 1 completed epoch; final step 48,534; rank 32 |
+| FLUX.3 Image Klein Base | Inpainting | `flux-3-image-klein-base-LoRA-2-refer-97068-inpainting-epoch-0.safetensors` | 97,068 samples; 1 completed epoch; final step 48,534; rank 32 |
+| FLUX.3 Image Klein Base | Editing | `flux-3-image-klein-base-LoRA-2-refer-97068-editing-epoch-0.safetensors` | 97,068 samples; 1 completed epoch; final step 48,534; rank 32 |
 
-Epoch numbers are zero-indexed: `epoch-1` means two completed epochs, and `epoch-0` means one completed epoch. Both 2.1 files are the final **step-48534** checkpoints, not step-48000. These are adapters, not full models. Use the matching base model and task. File checksums and training metadata are in [HF manifest.json](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA/blob/main/manifest.json).
+Epoch numbers are zero-indexed: `epoch-1` means two completed epochs, and `epoch-0` means one completed epoch. The 2.1 and FLUX.3 files are the final **step-48534** checkpoints, not step-48000. The FLUX.3 adapters were trained on [`black-forest-labs/flux-3-image-klein-base`](https://huggingface.co/black-forest-labs/flux-3-image-klein-base) (undistilled), not the 16-step distilled Klein model; use them with the Base model. These are adapters, not full models. Use the matching base model and task. File checksums and training metadata are in [HF manifest.json](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA/blob/main/manifest.json).
 
 ## Installation and download
 
@@ -87,6 +91,11 @@ python -m pip install transformers==5.16.1
 
 hf download Qwen/Qwen-Image-Edit-2509 --local-dir models/Qwen-Image-Edit-2509
 hf download Qwen/Qwen-Image-2.1 --local-dir models/Qwen-Image-2.1
+
+# FLUX.3 adapters: extract the separate runtime (no pip install needed) and download the gated Base model
+# after accepting the FLUX Kommunity License on its model page (hf auth login).
+python -m zipfile -e models/Garments2Look-LoRA/flux3-runtime.zip models/Garments2Look-LoRA
+hf download black-forest-labs/flux-3-image-klein-base --local-dir models/flux-3-image-klein-base
 ```
 
 From ModelScope instead (apply for access on the model page first, then `modelscope login`):
@@ -96,11 +105,12 @@ python -m pip install modelscope
 modelscope download --model JunyaoHu/Garments2Look-LoRA --local_dir models/Garments2Look-LoRA
 modelscope download --model Qwen/Qwen-Image-Edit-2509 --local_dir models/Qwen-Image-Edit-2509
 modelscope download --model Qwen/Qwen-Image-2.1 --local_dir models/Qwen-Image-2.1
+modelscope download --model black-forest-labs/flux-3-image-klein-base --local_dir models/flux-3-image-klein-base
 ```
 
-The extraction and `pip install` steps for the runtime are the same as above.
+The extraction and `pip install` steps for the runtimes are the same as above.
 
-The repository inference script imports the extracted runtime. Adapters use the DiffSynth format; compatibility with other LoRA loaders has not been verified. Set `CUDA_VISIBLE_DEVICES` to choose a GPU.
+The repository inference script imports the extracted runtime for the selected model: `qwen-runtime` (trimmed DiffSynth 2.1.8) for Qwen, and `flux3-runtime` (unmodified DiffSynth-Studio at commit [`bbc3fa3`](https://github.com/modelscope/DiffSynth-Studio/tree/bbc3fa39908d58741c3099d2f52428087d5b5c76)) for FLUX.3. Both runtimes work in the same environment. Adapters use the DiffSynth format; compatibility with other LoRA loaders has not been verified. Set `CUDA_VISIBLE_DEVICES` to choose a GPU.
 
 ## Inpainting inference
 
@@ -126,6 +136,18 @@ python scripts/inference/inference.py --model-version 2.1 --task inpainting \
   --ootd examples/qwen21/ootd.png \
   --prompt-file examples/qwen21/prompt-inpainting.txt \
   --output output/qwen21-inpainting.png --seed 0 --steps 40 --cfg-scale 1
+```
+
+### FLUX.3 Image Klein Base
+
+```bash
+python scripts/inference/inference.py --model-version flux3 --task inpainting \
+  --model-dir models/flux-3-image-klein-base \
+  --lora models/Garments2Look-LoRA/flux-3-image-klein-base-LoRA-2-refer-97068-inpainting-epoch-0.safetensors \
+  --origin examples/flux3/input-inpainting.png \
+  --ootd examples/flux3/ootd.png \
+  --prompt-file examples/flux3/prompt-inpainting.txt \
+  --output output/flux3-inpainting.png --seed 0 --steps 50 --cfg-scale 3.5
 ```
 
 ## Editing inference
@@ -154,7 +176,19 @@ python scripts/inference/inference.py --model-version 2.1 --task editing \
   --output output/qwen21-editing.png --seed 0 --steps 40 --cfg-scale 1
 ```
 
-Default seed is **0**, with 40 steps. If CFG is omitted, the script uses 4 for 2509 and 1 for 2.1. Images use a 1,048,576-pixel budget, aligned to multiples of 16 for 2509 and 32 for 2.1. Each invocation saves its PNG and a JSON parameter record. For custom outfits, replace Figure 1, the collage, and the full prompt.
+### FLUX.3 Image Klein Base
+
+```bash
+python scripts/inference/inference.py --model-version flux3 --task editing \
+  --model-dir models/flux-3-image-klein-base \
+  --lora models/Garments2Look-LoRA/flux-3-image-klein-base-LoRA-2-refer-97068-editing-epoch-0.safetensors \
+  --origin examples/flux3/input-editing.png \
+  --ootd examples/flux3/ootd.png \
+  --prompt-file examples/flux3/prompt-editing.txt \
+  --output output/flux3-editing.png --seed 0 --steps 50 --cfg-scale 3.5
+```
+
+Default seed is **0**. If steps or CFG are omitted, the script uses 40 steps with CFG 4 for 2509, 40 steps with CFG 1 for 2.1, and 50 steps with CFG 3.5 for FLUX.3 Base (the Base model's default sampling setting). Images use a 1,048,576-pixel budget, aligned to multiples of 16 for 2509 and FLUX.3 and 32 for 2.1. Each invocation saves its PNG and a JSON parameter record. For custom outfits, replace Figure 1, the collage, and the full prompt.
 
 ## Paired example: P00958796_b1
 
@@ -168,7 +202,11 @@ This five-item test outfit includes a top, jacket, shorts, sandals, and bag. Sty
 
 ![2.1 inpainting and editing, final step 48534, seed 0](./examples/qwen21/comparison.jpg)
 
-Columns: OOTD, inpainting input, inpainting output, editing input, editing output. Full task prompts are printed below each figure. Both models use seed 0 and 40 steps, with CFG 4 for 2509 and CFG 1 for 2.1. The 2.1 images use the final adapters released above.
+### FLUX.3 Image Klein Base LoRA
+
+![FLUX.3 Klein Base inpainting and editing, final step 48534, seed 0](./examples/flux3/comparison.jpg)
+
+Columns: OOTD, inpainting input, inpainting output, editing input, editing output. Full task prompts are printed below each figure. All images use seed 0: the Qwen models use 40 steps, with CFG 4 for 2509 and CFG 1 for 2.1; FLUX.3 Base uses 50 steps and CFG 3.5. The 2.1 and FLUX.3 images use the final adapters released above. The FLUX.3 images were generated with the same inputs and seed, without re-selecting the outfit.
 
 **Full prompt (both tasks):**
 
@@ -178,20 +216,20 @@ This example was selected after comparing six candidate outfits at fixed seed 0,
 
 ## Training details
 
-| Setting | 2509 | 2.1 |
-| --- | --- | --- |
-| Training examples | 20,000 | Full 97,068 training split |
-| Completed epochs | 2 | 1 |
-| LoRA rank | 32 | 32 |
-| Learning rate | 1e-4 | 1e-4 |
-| Pixel budget | 1,048,576 | 1,048,576 |
-| Precision | BF16 | BF16 |
-| Gradient checkpointing | Enabled | Enabled |
-| Final step | Epoch-based checkpoint | 48,534 |
+| Setting | 2509 | 2.1 | FLUX.3 Klein Base |
+| --- | --- | --- | --- |
+| Training examples | 20,000 | Full 97,068 training split | Full 97,068 training split |
+| Completed epochs | 2 | 1 | 1 |
+| LoRA rank | 32 | 32 | 32 |
+| Learning rate | 1e-4 | 1e-4 | 1e-4 |
+| Pixel budget | 1,048,576 | 1,048,576 | 1,048,576 |
+| Precision | BF16 | BF16 | BF16 |
+| Gradient checkpointing | Enabled | Enabled | Enabled |
+| Final step | Epoch-based checkpoint | 48,534 | 48,534 |
 
-The 2.1 runs used two H200 GPUs and global batch size 2. Training took approximately 58h36m (inpainting) and 58h50m (editing). These adapters are later releases than the paper's rebuttal-stage models; the selected examples do not establish aggregate improvements over those models.
+The 2.1 and FLUX.3 runs used two H200 GPUs and global batch size 2. Training took approximately 58h36m (inpainting) and 58h50m (editing) for 2.1, and 25h53m (inpainting) and 25h52m (editing) for FLUX.3. These adapters are later releases than the paper's rebuttal-stage models; the selected examples do not establish aggregate improvements over those models.
 
-For dataset preparation and the public 2509 training workflow, see the code repository. The HF runtime and this repository's inference script support both models. The unified training entry point supports both models. The task-specific 2.1 launchers below use the configuration of the released training runs.
+For dataset preparation and the public 2509 training workflow, see the code repository. The HF runtimes and this repository's inference script support all three base models. The unified training entry point supports both Qwen models; FLUX.3 uses the official DiffSynth training entry bundled in `flux3-runtime`. The launchers below use the configurations of the released training runs.
 
 
 ## Dataset preparation and training
@@ -341,12 +379,43 @@ The released 2.1 runs used two H200 GPUs with batch size 1 per process (global b
 
 With 97,068 records and two processes, the final checkpoint is `step-48534.safetensors`; it is saved even though 48,534 is not a multiple of 1,000. The released HF adapters were renamed from this final checkpoint. Each completed H200 run took about 59 hours; timing depends on hardware.
 
+<a id="flux3-training"></a>
+
+#### Launch FLUX.3 Image Klein Base
+
+FLUX.3 uses the same full-split metadata files as 2.1 (person image first, OOTD collage second, original prompts). Training runs the official DiffSynth FLUX.3 entry point `examples/flux3/model_training/train.py`, bundled unmodified in `flux3-runtime.zip`. Train on the undistilled **Base** model, not the distilled Klein model.
+
+```bash
+python -m zipfile -e models/Garments2Look-LoRA/flux3-runtime.zip models/Garments2Look-LoRA
+export MODEL_DIR=/path/to/flux-3-image-klein-base
+export DATASET_ROOT=/path/to/Garments2Look-data
+CUDA_VISIBLE_DEVICES=0,1 NPROC=2 TASK=inpainting bash scripts/train/train_flux3_lora-2-refer.sh
+CUDA_VISIBLE_DEVICES=0,1 NPROC=2 TASK=editing bash scripts/train/train_flux3_lora-2-refer.sh
+
+# Optional Slurm submission from the repository root, with the environment active.
+TASK=inpainting sbatch --export=ALL scripts/train/train_flux3_lora-2-refer.slurm
+TASK=editing sbatch --export=ALL scripts/train/train_flux3_lora-2-refer.slurm
+```
+
+| Configuration | FLUX.3 Image Klein Base |
+| --- | --- |
+| Pipeline | `Flux3ImagePipeline` (DiffSynth-Studio `bbc3fa3`) |
+| Target image processing | RGB; dimensions divisible by 16 |
+| LoRA targets | Empty `--lora_target_modules`: DiffSynth auto-detects all attention and MLP projections (`q_proj, k_proj, v_proj, mlp_in, attn_out, mlp_out` in every block); 80.3M parameters at rank 32 |
+| Released recipe | Full 97,068 records; 1 epoch; 48,534 steps; 4 data workers. The released runs called `accelerate.utils.set_seed(42)` in a thin wrapper before the trainer; the DiffSynth entry has no seed argument, so this launcher does not fix a seed |
+| Checkpoints and logs | Every 1,000 steps and final step; CSV logs |
+| Resources | Two H200 GPUs, global batch size 2; about 1.9 s/step and 38.5 GB peak memory per GPU; about 26 hours per task |
+
+Override `METADATA_PATH`, `OUTPUT_PATH`, `NUM_EPOCHS`, `MAX_PIXELS`, `NUM_WORKERS`, `NPROC`, `RUNTIME`, or `MASTER_PORT` as needed; extra arguments are passed to the DiffSynth trainer.
+
 
 ## License
 
 The Garments2Look dataset is released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), permitting commercial use, modification, and redistribution under its terms. Retain applicable copyright, attribution, and license notices, including those accompanying third-party materials.
 
-The code is licensed under [Apache 2.0](./LICENSE) and includes an adapted [DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio) implementation; see [NOTICE](./NOTICE). See the model repository ([Hugging Face](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) · [ModelScope](https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA)) for LoRA weight licensing information; an explicit adapter license is not yet specified.
+The code is licensed under [Apache 2.0](./LICENSE) and includes an adapted [DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio) implementation; see [NOTICE](./NOTICE). See the model repository ([Hugging Face](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) · [ModelScope](https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA)) for LoRA weight licensing information; an explicit license for the Qwen adapters is not yet specified.
+
+The FLUX.3 Image Klein Base adapters are Derivatives of a FLUX Model and are distributed under the [FLUX Kommunity License](https://huggingface.co/black-forest-labs/flux-3-image-klein-base/blob/main/LICENSE.md): research and other non-commercial use, or commercial use only by Qualifying Users as defined in that license. The model repository includes the license text and the required Attribution Notice (`NOTICE-FLUX.md`). This FLUX Model is licensed by Black Forest Labs Inc. under the FLUX Kommunity License. Copyright Black Forest Labs Inc. We modified it by training LoRA adapters; they are not an official Black Forest Labs product.
 
 ## Citation
 
