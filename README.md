@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/a2926af9-8ab2-435b-9afc-5b2587458efa
 
 ## News and updates
 
-- **[2026-12-01]** Released [FLUX.3 Image Klein Base inpainting and editing LoRAs](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) trained on the full 97,068-record training split, with inference, training launchers, and a paired seed-0 example. These adapters are under the FLUX Kommunity License (see [License](#license)).
+- **[2026-12-01]** Released [FLUX.3 Image Klein Base inpainting and editing LoRAs](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA) trained on the full 97,068-record training split, with inference, training launchers, and a paired seed-0 example.
 - **[2026-11-29]** The [dataset](https://www.modelscope.cn/datasets/JunyaoHu/Garments2Look) and [LoRA models](https://www.modelscope.cn/models/JunyaoHu/Garments2Look-LoRA) are now also available on ModelScope (魔搭), for users in mainland China.
 - **[2026-10-11]** Released final [Qwen-Image-2.1 inpainting and editing LoRAs](https://huggingface.co/ArtmeScienceLab/Garments2Look-LoRA), with both-model inference and paired seed-0 examples.
 
